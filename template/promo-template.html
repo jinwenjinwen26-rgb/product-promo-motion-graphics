@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Product Promo — Motion Graphics Template</title>
+<!--
+  CUSTOMIZE: search this file for "CUSTOMIZE" comments.
+  1. Brand: --accent color, [PRODUCT] name, logo (replace .logoBox with your <img>).
+  2. Copy: eyebrows, headlines, sub lines, card contents, numbers (use REAL numbers).
+  3. Scenes: cover 0-2s, problem 2-8s, feature1 8-16s, feature2 16-24s,
+     feature3 24-32s, dark scene 32-40s, CTA 40-46s. Total 46s.
+     Adjust scene times in render(t) and pass --duration to render.py.
+  Animation contract: window.render(t) is deterministic — same t, same frame.
+-->
+<style>
+  :root{
+    --bg:#FAF6EF;            /* CUSTOMIZE: canvas */
+    --ink:#1D1D1B;           /* text */
+    --accent:#F2C14E;        /* CUSTOMIZE: brand accent (ONE color only) */
+    --accent-ink:#B57E0A;    /* CUSTOMIZE: darker accent for small text */
+    --muted:#6E6A5E; --faint:#8A8271; --line:#E7DFCE; --card:#FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);
+       font-family:"Inter","Noto Sans","Liberation Sans",sans-serif;color:var(--ink)}
+  #stage{position:absolute;inset:0;transform-origin:50% 50%}
+  #bg{position:absolute;inset:0;background:var(--bg)}
+  .mono{font-family:"JetBrains Mono","Noto Sans Mono",monospace}
+  .serif-i{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-weight:600}
+  #coverFrame{position:absolute;left:52px;top:52px;right:52px;bottom:52px;
+    border:1.5px solid #E0D7C2;border-radius:30px}
+  .centerCol{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .logoRow{display:flex;align-items:center;gap:34px}
+  .logoBox{width:158px;height:158px;border-radius:36px;background:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:84px;font-weight:800;color:var(--ink)} /* CUSTOMIZE: your logo */
+  .wordmark{font-size:118px;font-weight:700;letter-spacing:-3px}
+  .tagline{margin-top:44px;font-size:46px;font-weight:500;color:#3A382F;letter-spacing:-.5px}
+  .tagline .serif-i{color:var(--accent-ink);font-size:50px}
+  #ctaPill{margin-top:54px;background:var(--accent);color:var(--ink);font-size:34px;
+    font-weight:700;padding:24px 54px;border-radius:999px;
+    box-shadow:0 22px 50px rgba(0,0,0,.18)}
+  #endUrl{margin-top:36px;font-size:27px;letter-spacing:4px;color:var(--faint)}
+  .eyebrow{position:absolute;left:180px;top:196px;font-size:27px;font-weight:500;
+    letter-spacing:7px;color:var(--faint)}
+  .headline{position:absolute;left:176px;top:252px;width:720px;font-size:96px;
+    font-weight:700;line-height:1.08;letter-spacing:-2.5px}
+  .headline .w{display:inline-block}
+  .sub{position:absolute;left:180px;top:540px;width:600px;font-size:34px;
+    line-height:1.45;color:var(--muted);font-weight:500}
+  .darkText{color:#FAF6EF!important}
+  #card{position:absolute;left:960px;top:222px;width:780px;height:636px;
+    background:var(--card);border:1px solid var(--line);border-radius:30px;
+    box-shadow:0 50px 110px rgba(96,74,28,.14),0 10px 28px rgba(96,74,28,.08);
+    overflow:hidden;transform-origin:50% 60%}
+  .view{position:absolute;inset:0;padding:44px 48px}
+  .cardHead{display:flex;align-items:center;gap:18px}
+  .cardHead .logoBox{width:52px;height:52px;border-radius:14px;font-size:28px}
+  .cardTitle{font-size:36px;font-weight:700;letter-spacing:-.8px}
+  .cardSub{margin-left:auto;font-size:24px;color:var(--faint)}
+  .chip{font-size:23px;font-weight:600;padding:11px 18px;border-radius:999px;
+    background:#FBF0CE;color:#7A5A10;border:1px solid #F0DFAC;white-space:nowrap}
+  .bigCheck{font-size:44px;font-weight:700;color:#58A05C}
+  #thumb{width:100%;height:300px;border-radius:20px;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,#F6D98B,#E8B34B 55%,#C98A2B)} /* CUSTOMIZE: hero image */
+  #thumbPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.92);
+    box-shadow:0 12px 32px rgba(0,0,0,.22)}
+  #thumbPlay::after{content:"";position:absolute;left:38px;top:30px;
+    border-left:30px solid var(--ink);border-top:18px solid transparent;
+    border-bottom:18px solid transparent}
+  #thumbDur{position:absolute;right:20px;bottom:18px;background:rgba(29,29,27,.82);
+    color:#fff;font-size:24px;padding:6px 14px;border-radius:10px}
+  #warnChip{position:absolute;right:48px;top:44px;background:#F8E4DA;color:#B4552D;
+    font-size:25px;font-weight:600;padding:12px 22px;border-radius:999px;
+    border:1px solid #EFD2C2}
+  #fileRow{margin-top:34px;display:flex;align-items:baseline;justify-content:space-between}
+  #fileName{font-size:31px;font-weight:600}
+  #fileSize{font-size:58px;font-weight:700;letter-spacing:-1.5px}
+  #sendRow{margin-top:30px;display:flex;align-items:center;gap:22px}
+  #sendTrack{flex:1;height:14px;border-radius:7px;background:#EFE8D8;overflow:hidden}
+  #sendFill{height:100%;width:0;border-radius:7px;background:#C9BFA6}
+  #sendPct{font-size:27px;color:var(--faint);width:190px;text-align:right;white-space:nowrap}
+  #dropzone{margin-top:36px;border:2.5px dashed #DCCFA9;border-radius:22px;
+    background:#FCF8EE;height:178px;position:relative}
+  #dropLabel{position:absolute;left:0;right:0;top:34px;text-align:center;
+    font-size:26px;color:#A3987C;font-weight:500}
+  #fileChip{position:absolute;left:50%;top:86px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:16px 24px;box-shadow:0 14px 34px rgba(96,74,28,.12);
+    white-space:nowrap;font-size:27px;font-weight:600}
+  #fileChip .sz{color:var(--faint);font-weight:500}
+  #sliderRow{margin-top:38px}
+  #sliderLabels{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:27px;font-weight:600}
+  #sliderVal{color:var(--faint);font-weight:500}
+  #sliderTrack{margin-top:20px;height:12px;border-radius:6px;background:#EFE8D8;position:relative}
+  #sliderFill{position:absolute;left:0;top:0;height:100%;border-radius:6px;background:var(--accent)}
+  #sliderKnob{position:absolute;top:50%;width:38px;height:38px;border-radius:50%;
+    background:#fff;border:2px solid #E0D2A8;box-shadow:0 6px 18px rgba(96,74,28,.2);
+    transform:translate(-50%,-50%)}
+  #resultRow{margin-top:42px;display:flex;align-items:center;gap:20px}
+  #bigCounter{font-size:78px;white-space:nowrap;font-weight:700;letter-spacing:-2.5px;line-height:1}
+  #bigCounter small{font-size:40px;color:var(--faint);font-weight:600}
+  #check{width:74px;height:74px;flex:none}
+  #chips{display:flex;gap:12px;margin-left:auto}
+  #convChip{margin-top:52px;display:flex;align-items:center;gap:20px;background:#fff;
+    border:1px solid var(--line);border-radius:20px;padding:26px 30px;
+    box-shadow:0 16px 40px rgba(96,74,28,.12)}
+  #extBadge{margin-left:auto;display:inline-block;background:var(--accent);color:var(--ink);
+    font-weight:700;border-radius:12px;padding:8px 18px;font-size:30px}
+  .fmtRow{display:flex;gap:16px;margin-top:44px}
+  .fmt{flex:1;text-align:center;font-size:34px;font-weight:700;padding:30px 0;
+    border-radius:20px;border:2px solid var(--line);background:#FCF8EE;color:var(--faint)}
+  .fmt.on{background:#FBF0CE;border-color:var(--accent);color:#7A5A10}
+  #convDone{margin-top:48px;display:flex;align-items:center;gap:20px;
+    font-size:32px;font-weight:600}
+  #tlStrip{margin-top:40px;height:170px;border-radius:18px;overflow:hidden;
+    position:relative;display:flex}
+  .tlThumb{flex:1;background:linear-gradient(160deg,#F6D98B,#D9A441);
+    border-right:3px solid #fff}
+  #tlGreyL,#tlGreyR{position:absolute;top:0;bottom:0;background:rgba(60,56,48,.62)}
+  #tlGreyL{left:0}#tlGreyR{right:0}
+  #tlSel{position:absolute;top:0;bottom:0;border:5px solid var(--accent);
+    border-radius:14px;box-shadow:0 0 0 3px rgba(242,193,78,.35)}
+  .tlHandle{position:absolute;top:50%;width:26px;height:74px;border-radius:9px;
+    background:var(--accent);transform:translate(-50%,-50%);
+    box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  #wave{margin-top:28px;height:86px;display:flex;align-items:center;gap:5px}
+  .wbar{flex:1;background:#DCCFA9;border-radius:4px}
+  .wbar.hot{background:var(--accent)}
+  #cutDur{font-size:64px;font-weight:700;letter-spacing:-2px}
+  #darkCard{position:absolute;left:960px;top:222px;width:780px;height:636px;
+    background:#241E18;border:1px solid #3A322A;border-radius:30px;
+    box-shadow:0 50px 110px rgba(0,0,0,.45);padding:44px 48px;color:#FAF6EF}
+  #darkWave{margin-top:44px;height:110px;display:flex;align-items:center;gap:6px}
+  .dbar{flex:1;background:#8A7A55;border-radius:4px}
+  .dbar.hot{background:var(--accent)}
+  #karaoke{margin-top:52px;font-size:47px;font-weight:600;line-height:1.4;color:#6E6455}
+  #karaoke .kw.on{color:#FAF6EF}
+  #karaoke .kw.now{color:var(--accent)}
+  .darkChip{font-size:25px;font-weight:700;padding:13px 24px;border-radius:999px;
+    border:2px solid #4A4034;color:#CBBFA5}
+  .darkChip.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+</style></head>
+<body>
+<div id="stage"><div id="bg"></div>
+
+  <!-- COVER 0-2s · CUSTOMIZE product name + tagline -->
+  <div id="coverFrame"></div>
+  <div class="centerCol" id="cover">
+    <div class="logoRow"><div class="logoBox">P</div><div class="wordmark">[PRODUCT]</div></div>
+    <div class="tagline">Your tagline, done in your <span class="serif-i">browser</span>.</div>
+  </div>
+
+  <!-- scene text blocks (one per scene) -->
+  <div class="eyebrow mono" id="eye1">* THE PROBLEM</div>
+  <div class="headline" id="head1"></div>
+  <div class="sub" id="sub1">Too large for email. Too large for chat. Stuck at ninety-nine percent.</div>
+
+  <div class="eyebrow mono" id="eye2">* FEATURE ONE</div>
+  <div class="headline" id="head2"></div>
+  <div class="sub" id="sub2">Set the target. [PRODUCT] figures out the settings.</div>
+
+  <div class="eyebrow mono" id="eye3">* FEATURE TWO</div>
+  <div class="headline" id="head3"></div>
+  <div class="sub" id="sub3">Pick an option. Done in seconds.</div>
+
+  <div class="eyebrow mono" id="eye4">* FEATURE THREE</div>
+  <div class="headline" id="head4"></div>
+  <div class="sub" id="sub4">Drag to keep only the good part.</div>
+
+  <div class="eyebrow mono" id="eye5">* DARK SCENE</div>
+  <div class="headline darkText" id="head5"></div>
+  <div class="sub" id="sub5" style="color:#A3987C">The one dark scene — your emotional peak.</div>
+
+  <!-- CARD: views morph inside one shared card -->
+  <div id="card">
+    <div class="view" id="problemView">
+      <div id="thumb"><div id="thumbPlay"></div><div id="thumbDur" class="mono">04:12</div></div>
+      <div id="warnChip">Too big to send</div>
+      <div id="fileRow"><div id="fileName" class="mono">launch-final-v9.mp4</div>
+        <div id="fileSize">248 MB</div></div>
+      <div id="sendRow"><div id="sendTrack"><div id="sendFill"></div></div>
+        <div id="sendPct" class="mono">Sending 0%</div></div>
+    </div>
+
+    <div class="view" id="feature1View">
+      <div class="cardHead"><div class="logoBox">P</div>
+        <div class="cardTitle">[PRODUCT] Feature One</div><div class="cardSub">Up to 10 GB</div></div>
+      <div id="dropzone"><div id="dropLabel">Drop your file here</div>
+        <div id="fileChip"><span class="mono">launch-final-v9.mp4</span>
+          <span class="sz" id="chipSize">248 MB</span></div></div>
+      <div id="sliderRow">
+        <div id="sliderLabels"><div>Target size</div>
+          <div id="sliderVal" class="mono">9.6 MB</div></div>
+        <div id="sliderTrack"><div id="sliderFill"></div><div id="sliderKnob"></div></div>
+      </div>
+      <div id="resultRow">
+        <svg id="check" viewBox="0 0 74 74">
+          <circle id="checkCircle" cx="37" cy="37" r="33" fill="none" stroke="#58A05C"
+            stroke-width="5" stroke-dasharray="208" stroke-dashoffset="208"
+            stroke-linecap="round" transform="rotate(-90 37 37)"/>
+          <path id="checkMark" d="M23 38 L33 48 L52 27" fill="none" stroke="#58A05C"
+            stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+            stroke-dasharray="44" stroke-dashoffset="44"/>
+        </svg>
+        <div id="bigCounter">248 <small>MB</small></div>
+        <div id="chips"><div class="chip" id="chip1">No watermark</div>
+          <div class="chip" id="chip2">No sign-up</div></div>
+      </div>
+    </div>
+
+    <div class="view" id="feature2View">
+      <div class="cardHead"><div class="logoBox">P</div>
+        <div class="cardTitle">[PRODUCT] Feature Two</div><div class="cardSub">Many formats</div></div>
+      <div id="convChip">
+        <div><div class="mono" style="font-size:29px;font-weight:600">launch-final-v9</div>
+        <div style="font-size:24px;color:var(--faint);margin-top:6px">04:12 · 248 MB</div></div>
+        <div id="extBadge">.mov</div>
+      </div>
+      <div class="fmtRow">
+        <div class="fmt" id="fmt0">MOV</div><div class="fmt" id="fmt1">MP4</div>
+        <div class="fmt" id="fmt2">GIF</div><div class="fmt" id="fmt3">MP3</div>
+      </div>
+      <div id="convDone"><div class="bigCheck">✓</div><div id="convDoneTxt">Converted to MP4</div></div>
+    </div>
+
+    <div class="view" id="feature3View">
+      <div class="cardHead"><div class="logoBox">P</div>
+        <div class="cardTitle">[PRODUCT] Feature Three</div>
+        <div class="cardSub mono" id="cutDurSub">04:12</div></div>
+      <div id="tlStrip">
+        <div class="tlThumb"></div><div class="tlThumb"></div><div class="tlThumb"></div>
+        <div class="tlThumb"></div><div class="tlThumb"></div><div class="tlThumb"></div>
+        <div class="tlThumb"></div><div class="tlThumb"></div>
+        <div id="tlGreyL"></div><div id="tlGreyR"></div>
+        <div id="tlSel"><div class="tlHandle" style="left:0"></div>
+          <div class="tlHandle" style="left:100%"></div></div>
+      </div>
+      <div id="wave"></div>
+      <div style="display:flex;align-items:center;gap:24px;margin-top:30px">
+        <div id="cutDur">04:12</div>
+        <div style="font-size:30px;color:var(--faint);font-weight:600" id="cutNote">Drag to keep the good part</div>
+        <div class="chip" id="cutChip" style="margin-left:auto">Export</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DARK SCENE card -->
+  <div id="darkCard">
+    <div class="cardHead"><div class="logoBox">P</div>
+      <div class="cardTitle">Dark Feature</div><div class="cardSub" style="color:#A3987C">AI</div></div>
+    <div id="darkWave"></div>
+    <div id="karaoke"></div>
+    <div style="display:flex;gap:14px;margin-top:56px;align-items:center">
+      <div class="darkChip" id="exp0">SRT</div><div class="darkChip">VTT</div>
+      <div class="darkChip">TXT</div>
+    </div>
+  </div>
+
+  <!-- ENDING / CTA -->
+  <div class="centerCol" id="ending">
+    <div class="logoRow"><div class="logoBox">P</div><div class="wordmark">[PRODUCT]</div></div>
+    <div class="tagline">Your tagline, done in your <span class="serif-i">browser</span>.</div>
+    <div id="ctaPill">Try it free — no sign-up</div>
+    <div id="endUrl" class="mono">yourproduct.com</div>
+  </div>
+</div>
+
+<script>
+/* ================= animation helpers ================= */
+const $ = id => document.getElementById(id);
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const seg = (t,a,b) => clamp01((t-a)/(b-a));
+const lerp = (a,b,p) => a+(b-a)*p;
+const easeOutCubic = x => 1-Math.pow(1-x,3);
+const easeInOut = x => x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2;
+const easeOutExpo = x => x>=1 ? 1 : 1-Math.pow(2,-10*x);
+const spring = x => x>=1 ? 1 : 1-Math.exp(-6.5*x)*Math.cos(9*x);
+
+function words(el, parts){
+  el.innerHTML = parts.map(p =>
+    `<span class="w" style="${p.c?'color:'+p.c+';':''}${p.i?"font-family:'Noto Serif',Georgia,serif;font-style:italic;font-weight:600;":''}">${p.t}</span>`
+  ).join(' ');
+  return [...el.children];
+}
+function fadeWords(ws,t,start,step=0.13){
+  ws.forEach((w,i)=>{
+    const p = easeOutCubic(seg(t,start+i*step,start+i*step+0.55));
+    w.style.opacity=p; w.style.transform=`translateY(${(1-p)*34}px)`;
+  });
+}
+function sceneText(eye,head,sub,t,tIn,tOut){
+  const o = easeInOut(seg(t,tOut,tOut+0.6));
+  if(eye){ $(eye).style.opacity = seg(t,tIn,tIn+0.45)*(1-o);
+    $(eye).style.transform = `translateY(${(1-seg(t,tIn,tIn+0.45))*18-26*o}px)`; }
+  if(head){ $(head).style.opacity = 1-o;
+    $(head).style.transform = `translateY(${-26*o}px)`; }
+  if(sub){ const i = easeOutCubic(seg(t,tIn+0.9,tIn+1.5));
+    $(sub).style.opacity = i*(1-o);
+    $(sub).style.transform = `translateY(${(1-i)*24-26*o}px)`; }
+}
+function morphView(id,t,tIn,tOut){
+  const i = easeInOut(seg(t,tIn,tIn+0.8)), o = easeInOut(seg(t,tOut,tOut+0.7));
+  $(id).style.opacity = i*(1-o);
+  $(id).style.transform = `scale(${0.97+0.03*i-0.03*o}) translateY(${22*(1-i)-18*o}px)`;
+}
+
+/* CUSTOMIZE headlines */
+const ACCENT_INK = '#B57E0A';
+const H = {
+  h1: words($('head1'),[{t:'One'},{t:'big',c:ACCENT_INK,i:true},{t:'file.'}]),
+  h2: words($('head2'),[{t:'248',c:ACCENT_INK},{t:'MB'},{t:'in.'},
+                        {t:'9.6',c:ACCENT_INK},{t:'MB'},{t:'out.'}]),
+  h3: words($('head3'),[{t:'Any'},{t:'format,'},{t:'one',c:ACCENT_INK,i:true},{t:'click.'}]),
+  h4: words($('head4'),[{t:'Trim'},{t:'the'},{t:'dead',c:ACCENT_INK,i:true},{t:'air.'}]),
+  h5: words($('head5'),[{t:'Words,'},{t:'timed'},{t:'to'},{t:'the'},{t:'frame.',c:'#F2C14E'}]),
+};
+const wb=[]; for(let i=0;i<64;i++){const d=document.createElement('div');
+  d.className='wbar'; d.style.height=(18+62*Math.abs(Math.sin(i*1.7)*Math.cos(i*0.53)))+'px';
+  $('wave').appendChild(d); wb.push(d);}
+const db=[]; for(let i=0;i<56;i++){const d=document.createElement('div');
+  d.className='dbar'; $('darkWave').appendChild(d); db.push(d);}
+$('karaoke').innerHTML = 'that run was unreal — best powder all season'
+  .split(' ').map(w=>`<span class="kw">${w}</span>`).join(' ');
+const kw=[...$('karaoke').children];
+
+/* ================= timeline: render(t), t in seconds ================= */
+window.render = function(t){
+  $('stage').style.transform = `scale(${1+0.03*easeInOut(seg(t,0,46))})`;
+
+  /* COVER 0-2 */
+  const coverIn=spring(seg(t,0.05,1.0)), coverOut=easeInOut(seg(t,1.5,2.2));
+  $('cover').style.opacity=1-coverOut;
+  $('cover').style.transform=`scale(${0.96+0.04*coverIn+0.10*coverOut}) translateY(${-30*coverOut}px)`;
+  $('coverFrame').style.opacity=(1-coverOut)*seg(t,0,0.5);
+
+  /* PROBLEM 2-8 */
+  sceneText('eye1','head1','sub1',t,2.1,7.6); fadeWords(H.h1,t,2.3);
+  const cardIn=spring(seg(t,2.0,3.1)), stall=spring(seg(t,6.2,7.1));
+  const morph1=easeInOut(seg(t,7.6,8.5));
+  $('card').style.opacity=seg(t,2.0,2.4)*(1-easeInOut(seg(t,39.4,40.2)));
+  $('card').style.transform=`translateY(${(1-cardIn)*90+stall*14*(1-morph1)}px) `+
+    `scale(${0.86+0.14*cardIn}) rotate(${stall*0.55*(1-morph1)}deg)`;
+  const send=easeOutExpo(seg(t,2.9,6.2))*0.99;
+  $('sendFill').style.width=(send*100)+'%';
+  $('sendFill').style.background=t>6.2?'#D8A08A':'#C9BFA6';
+  $('sendPct').textContent='Sending '+Math.round(send*100)+'%';
+  const warn=spring(seg(t,6.3,7.0));
+  $('warnChip').style.opacity=clamp01(warn)*(1-morph1);
+  $('warnChip').style.transform=`scale(${0.7+0.3*warn}) rotate(${(1-warn)*-4}deg)`;
+  $('problemView').style.opacity=1-morph1;
+  $('problemView').style.transform=`scale(${1-0.04*morph1}) translateY(${-18*morph1}px)`;
+
+  /* FEATURE 1: counter 8-16 */
+  sceneText('eye2','head2','sub2',t,8.2,15.5); fadeWords(H.h2,t,8.45,0.12);
+  morphView('feature1View',t,7.6,15.6);
+  const drop=spring(seg(t,8.8,9.7));
+  $('fileChip').style.transform=`translateX(-50%) translateY(${(1-drop)*-86}px) scale(${0.92+0.08*drop})`;
+  $('fileChip').style.opacity=clamp01(seg(t,8.8,9.05));
+  $('dropLabel').style.opacity=1-seg(t,9.3,9.7)*0.85;
+  const work=easeInOut(seg(t,9.8,12.2));
+  const size=248+(9.6-248)*easeOutExpo(seg(t,9.8,12.2));
+  const sizeTxt=size>=100?Math.round(size):size.toFixed(1);
+  $('sliderFill').style.width=(88-74*work)+'%';
+  $('sliderKnob').style.left=(88-74*work)+'%';
+  $('sliderVal').textContent=sizeTxt+' MB';
+  $('chipSize').textContent=sizeTxt+' MB';
+  $('bigCounter').innerHTML=sizeTxt+' <small>MB</small>';
+  $('bigCounter').style.color=work>0.97?ACCENT_INK:'#1D1D1B';
+  const chk=seg(t,12.2,12.8);
+  $('checkCircle').style.strokeDashoffset=208*(1-easeOutCubic(chk));
+  $('checkMark').style.strokeDashoffset=44*(1-easeOutCubic(seg(t,12.5,12.9)));
+  $('check').style.opacity=seg(t,12.2,12.35);
+  [['chip1',12.45],['chip2',12.65]].forEach(([id,at])=>{
+    const p=spring(seg(t,at,at+0.65));
+    $(id).style.opacity=clamp01(p);
+    $(id).style.transform=`scale(${0.6+0.4*p}) translateY(${(1-p)*16}px)`;
+  });
+
+  /* FEATURE 2: badge flip 16-24 */
+  sceneText('eye3','head3','sub3',t,16.2,23.5); fadeWords(H.h3,t,16.45);
+  morphView('feature2View',t,15.8,23.6);
+  const exts=['.mov','.mp4','.gif','.mp3'], names=['MOV','MP4','GIF','MP3'];
+  const fi=Math.min(3,Math.floor(seg(t,17.4,22.6)*4));
+  $('extBadge').textContent=exts[fi];
+  const flip=seg(t,17.4+fi*1.3,17.75+fi*1.3);
+  $('extBadge').style.transform=`rotateX(${(1-flip)*80}deg) scale(${0.9+0.1*flip})`;
+  for(let i=0;i<4;i++) $('fmt'+i).className='fmt'+(i===fi?' on':'');
+  $('convDoneTxt').textContent='Converted to '+names[fi];
+  const cd=spring(seg(t,18.6,19.3));
+  $('convDone').style.opacity=clamp01(cd);
+  $('convDone').style.transform=`translateY(${(1-cd)*20}px)`;
+
+  /* FEATURE 3: timeline trim 24-32 */
+  sceneText('eye4','head4','sub4',t,24.2,31.5); fadeWords(H.h4,t,24.45);
+  morphView('feature3View',t,23.8,31.6);
+  const trim=easeInOut(seg(t,25.8,29.8));
+  const selL=lerp(2,26,trim), selR=lerp(98,72,trim);
+  $('tlGreyL').style.width=selL+'%'; $('tlGreyR').style.width=(100-selR)+'%';
+  $('tlSel').style.left=selL+'%'; $('tlSel').style.width=(selR-selL)+'%';
+  wb.forEach((b,i)=>{const x=i/64*100; b.className='wbar'+(x>selL&&x<selR?' hot':'');});
+  const durS=Math.round(lerp(252,47,trim));
+  const durTxt='0'+Math.floor(durS/60)+':'+String(durS%60).padStart(2,'0');
+  $('cutDur').textContent=durTxt; $('cutDurSub').textContent=durTxt;
+  $('cutDur').style.color=trim>0.97?ACCENT_INK:'#1D1D1B';
+  $('cutNote').textContent=trim>0.97?'Only the good part':'Drag to keep the good part';
+  const lift=spring(seg(t,30.0,31.0));
+  $('tlSel').style.transform=`translateY(${-10*lift}px)`;
+  $('cutChip').style.opacity=clamp01(lift);
+
+  /* DARK SCENE 32-40 (the only dark scene) */
+  const darkP=easeInOut(seg(t,32,32.9))*(1-easeInOut(seg(t,39.6,40.4)));
+  const bgc=[250,246,239].map((v,i)=>Math.round(v+([23,19,16][i]-v)*darkP));
+  $('bg').style.background=`rgb(${bgc.join(',')})`;
+  $('eye5').style.color='#8A7A55';
+  sceneText('eye5','head5','sub5',t,32.4,39.5); fadeWords(H.h5,t,32.65);
+  const darkIn=spring(seg(t,32.5,33.6)), darkOut=easeInOut(seg(t,39.5,40.3));
+  $('darkCard').style.opacity=clamp01(darkIn)*(1-darkOut);
+  $('darkCard').style.transform=`translateY(${(1-darkIn)*70-30*darkOut}px) scale(${0.94+0.06*darkIn})`;
+  db.forEach((b,i)=>{
+    b.style.height=(16+78*Math.abs(Math.sin(i*1.31+t*3.2)*Math.cos(i*0.47-t*1.4)))+'px';
+    b.className='dbar'+(i/56<seg(t,33.4,38.2)?' hot':'');
+  });
+  const kwP=seg(t,33.6,38.4)*kw.length;
+  kw.forEach((w,i)=>{w.className='kw'+(i<Math.floor(kwP)?' on':i===Math.floor(kwP)?' now':'');});
+  $('exp0').className='darkChip'+(t>38.5?' on':'');
+
+  /* ENDING / CTA 40-46 */
+  const endIn=spring(seg(t,40.5,41.8));
+  $('ending').style.opacity=clamp01(seg(t,40.5,41.1));
+  $('ending').style.transform=`scale(${0.94+0.06*endIn}) translateY(${(1-endIn)*36}px)`;
+  const ctaP=spring(seg(t,41.8,42.7));
+  $('ctaPill').style.opacity=clamp01(ctaP);
+  $('ctaPill').style.transform=`scale(${0.8+0.2*ctaP})`;
+  $('endUrl').style.opacity=seg(t,42.4,43.1);
+};
+window.render(0);
+</script>
+</body></html>
